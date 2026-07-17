@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark" data-fontsize="md">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Estudo The Game — O Grande Conflito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700&family=Orbitron:wght@600;700;800;900&family=Russo+One&family=Luckiest+Guy&family=Inter:wght@400;500;600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ======================================================================
+   ESTUDO THE GAME — VERSÃO PRO (Redesenho Profissional)
+   Game Design: Qualidade premium, interface limpa, minijogos profissionais
+   ====================================================================== */
+
+/* 1. RESET E VARIÁVEIS */
+:root{
+  --gold-l:#FEF3C7; --gold:#FBBF24; --gold-d:#B45309;
+  --blue-l:#93C5FD; --blue:#3B82F6; --blue-d:#1D4ED8;
+  --red-l:#FCA5A5; --red:#EF4444; --red-d:#B91C1C;
+  --green:#22C55E; --green-d:#15803D;
+  --purple-l:#D8B4FE; --purple:#A855F7; --purple-d:#6D28D9;
+  --white:#F1F5F9; --muted:#94A3B8; --steel:#475569;
+  --bg-deep:#060B18; --bg-panel:0,10,25; --panel-border: rgba(251,191,36,0.35);
+  --overlay-a:0.82; --overlay-b:0.88;
+  --radius:16px; --radius-sm:10px;
+  --ff-title:'Cinzel Decorative',serif; --ff-head:'Cinzel',serif;
+  --ff-hud:'Orbitron',sans-serif; --ff-game:'Russo One',sans-serif; --ff-fun:'Luckiest Guy',cursive;
+  --ff-body:'Inter',sans-serif; --ff-verse:Georgia,'Times New Roman',serif; --read-scale:1;
+  --dur:0.55s;
+}
+html{font-size:16px;}
+html[data-fontsize="sm"]{font-size:14px; --read-scale:.9;}
+html[data-fontsize="lg"]{font-size:18.5px; --read-scale:1.2;}
+html[data-readfont="modern"]{--ff-verse:'Inter',sans-serif;}
+html[data-readfont="round"]{--ff-verse:'Nunito','Inter',sans-serif;}
+html[data-theme="light"]{
+  --bg-deep:#E7ECF6; --bg-panel:255,255,255; --panel-border: rgba(180,131,0,0.35);
+  --white:#0F172A; --muted:#475569; --overlay-a:0.55; --overlay-b:0.68;
+}
+*{box-sizing:border-box; margin:0; padding:0; user-select:none; -webkit-tap-highlight-color:transparent;}
+input,textarea{user-select:text;}
+html,body{height:100%;}
+body{
+  font-family:var(--ff-body); background:var(--bg-deep); color:var(--white);
+  overflow:hidden; width:100vw; height:100vh; position:fixed; inset:0;
+}
+#app{position:relative; width:100%; height:100%; z-index:10; overflow:hidden;}
+
+/* SCREENS */
+.screen{
+  display:none; position:absolute; inset:0; background-size:cover; background-position:center;
+  padding:18px 16px 28px; overflow-y:auto; z-index:10; -webkit-overflow-scrolling:touch;
+  animation:screenIn var(--dur) ease both;
+}
+.screen.active{display:flex; flex-direction:column;}
+@keyframes screenIn{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);}}
+
+/* 2. BOTÕES PROFISSIONAIS */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:48px; padding:13px 22px; font-size:15px; font-weight:800; font-family:var(--ff-head);
+  text-transform:uppercase; letter-spacing:.5px; border:none; border-radius:14px; cursor:pointer;
+  transition:all .2s ease; width:100%; text-shadow:0 1px 2px rgba(0,0,0,.4);
+}
+.btn:hover{transform:translateY(-2px);}
+.btn:active{transform:translateY(2px) scale(.96);}
+.btn:disabled{filter:grayscale(85%); opacity:.55; cursor:not-allowed; transform:none;}
+.btn-gold{background:linear-gradient(180deg,#fde68a,var(--gold)); color:#451a03; box-shadow:0 8px 0 rgba(180,51,9,.5), 0 12px 20px rgba(0,0,0,.4);}
+.btn-blue{background:linear-gradient(180deg,var(--blue-l),var(--blue)); box-shadow:0 8px 0 rgba(29,78,216,.5), 0 12px 20px rgba(0,0,0,.4);}
+.btn-outline{background:rgba(255,255,255,0.08); border:2px solid var(--muted); box-shadow:0 4px 12px rgba(0,0,0,.3);}
+
+/* 3. LEITOR BÍBLICO PROFISSIONAL */
+.reader-container{
+  display:flex; flex-direction:column; height:100%; max-width:920px; margin:0 auto; width:100%;
+}
+.reader-header{
+  display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; gap:10px;
+}
+.reader-nav{display:flex; gap:8px;}
+.reader-nav button{min-height:44px; width:44px; padding:0;}
+.reader-content{
+  flex:1; overflow-y:auto; padding:20px 0; font-family:var(--ff-verse);
+  font-size:calc(15.5px * var(--read-scale)); line-height:2;
+  color:var(--white);
+}
+.reader-content p{margin-bottom:1.4em;}
+.reader-verse{color:var(--gold-l); font-weight:600; font-family:var(--ff-hud); font-size:12px; text-transform:uppercase; margin-bottom:0.5em;}
+.reader-footer{
+  margin-top:24px; padding-top:20px; border-top:1px solid rgba(255,255,255,.1);
+  display:flex; gap:12px; flex-wrap:wrap;
+}
+.complete-btn{flex:1; min-width:200px;}
+
+/* 4. MINIJOGO — MEMÓRIA PROFISSIONAL */
+.memory-grid{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(100px, 1fr));
+  gap:14px; width:100%; max-width:500px; margin:0 auto;
+}
+.memory-card{
+  aspect-ratio:1; cursor:pointer; border-radius:16px; overflow:hidden;
+  position:relative; transition:all .3s cubic-bezier(.3,1.2,.4,1);
+  transform-style:preserve-3d; transform:perspective(1000px) rotateY(0deg);
+  box-shadow:0 8px 24px rgba(0,0,0,.4);
+  background:linear-gradient(135deg, rgba(251,191,36,.15), rgba(147,197,253,.15));
+  border:2px solid rgba(251,191,36,.2);
+  display:flex; align-items:center; justify-content:center; font-size:14px;
+  font-weight:700; color:var(--gold);
+  animation:cardEntry .5s ease backwards;
+}
+@keyframes cardEntry{from{opacity:0; transform:scale(.8);} to{opacity:1; transform:scale(1);}}
+.memory-card.flipped{
+  transform:perspective(1000px) rotateY(180deg);
+  background:linear-gradient(135deg, #1E293B, #0F172A);
+  border-color:var(--gold);
+}
+.memory-card.matched{
+  background:rgba(34,197,94,.2); border-color:var(--green);
+  animation:matchPop .6s cubic-bezier(.3,1.5,.4,1);
+}
+@keyframes matchPop{0%{transform:scale(1);} 50%{transform:scale(1.1);} 100%{transform:scale(1);}}
+.memory-card-inner{
+  width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+  font-size:32px;
+}
+
+/* 5. MINIJOGO — PHYSICS LIQUID */
+.liquid-container{
+  width:100%; max-width:520px; margin:0 auto;
+  background:rgba(0,0,0,.3); border-radius:20px; padding:20px;
+  border:2px solid rgba(147,197,253,.2);
+}
+canvas#liquidCanvas{
+  display:block; width:100%; height:400px; background:radial-gradient(circle, rgba(15,23,42,.5), rgba(6,11,24,.8));
+  border-radius:16px; cursor:grab; margin-bottom:20px;
+}
+canvas#liquidCanvas:active{cursor:grabbing;}
+.liquid-info{
+  display:flex; justify-content:space-between; align-items:center;
+  margin-top:16px; padding:12px; background:rgba(255,255,255,.06);
+  border-radius:12px; font-size:13px; color:var(--muted);
+}
+
+/* 6. TELA DE CONCLUSÃO DE LEITURA */
+.completion-screen{
+  display:none; position:fixed; inset:0; background:rgba(6,11,24,.95);
+  z-index:200; align-items:center; justify-content:center; flex-direction:column;
+  padding:20px;
+}
+.completion-screen.active{display:flex;}
+.completion-modal{
+  background:linear-gradient(135deg, rgba(251,191,36,.1), rgba(147,197,253,.1));
+  border:2px solid var(--panel-border); border-radius:24px; padding:40px 30px;
+  text-align:center; max-width:420px; backdrop-filter:blur(10px);
+  animation:popIn .6s cubic-bezier(.3,1.5,.4,1);
+}
+@keyframes popIn{from{transform:scale(.7); opacity:0;} to{transform:scale(1); opacity:1;}}
+.completion-modal h2{
+  font-family:var(--ff-title); font-size:32px; color:var(--gold-l);
+  margin-bottom:16px; text-shadow:0 4px 12px rgba(251,191,36,.3);
+}
+.completion-modal p{
+  color:var(--white); margin-bottom:28px; font-size:15px; line-height:1.6;
+}
+.completion-options{
+  display:flex; flex-direction:column; gap:12px;
+}
+.completion-options .btn{font-size:14px; min-height:44px;}
+
+/* 7. INDICADORES DE PROGRESSO */
+.day-badge{
+  display:inline-flex; align-items:center; gap:6px; padding:6px 12px;
+  background:rgba(251,191,36,.15); border:2px solid var(--gold-d);
+  border-radius:20px; font-size:12px; font-weight:700; color:var(--gold);
+  text-transform:uppercase; letter-spacing:.5px;
+}
+.day-badge.completed{
+  background:rgba(34,197,94,.15); border-color:var(--green);
+  color:var(--green);
+}
+.day-badge.today{
+  background:rgba(251,191,36,.2); animation:todayPulse 2s ease-in-out infinite;
+}
+@keyframes todayPulse{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,.4);} 50%{box-shadow:0 0 0 8px rgba(251,191,36,0);}}
+
+/* 8. GRID DE DIAS */
+.days-grid{
+  display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr));
+  gap:12px; margin-top:20px;
+}
+.day-card{
+  padding:16px 12px; background:rgba(var(--bg-panel),.6); border:2px solid rgba(255,255,255,.1);
+  border-radius:14px; text-align:center; cursor:pointer; transition:all .2s;
+  position:relative;
+}
+.day-card:hover{transform:translateY(-2px); border-color:var(--blue);}
+.day-card.completed{border-color:var(--green);}
+.day-card.completed::after{
+  content:'✓'; position:absolute; top:-8px; right:-8px;
+  width:28px; height:28px; background:var(--green); border-radius:50%;
+  display:flex; align-items:center; justify-content:center; color:#fff; font-weight:bold;
+}
+.day-num{font-family:var(--ff-hud); font-size:18px; font-weight:900; color:var(--blue-l);}
+.day-ref{font-size:11px; color:var(--muted); margin-top:4px; line-height:1.3;}
+
+/* 9. ANIMAÇÕES GLOBAIS */
+@keyframes shimmer{0%{background-position:160% 0;}100%{background-position:-60% 0;}}
+@keyframes slideIn{from{transform:translateX(-100%);} to{transform:translateX(0);}}
+@keyframes fadeScale{from{opacity:0; transform:scale(.95);} to{opacity:1; transform:scale(1);}}
+
+/* Responsividade */
+@media(max-width:640px){
+  .memory-grid{grid-template-columns:repeat(auto-fit, minmax(80px, 1fr)); gap:10px;}
+  .completion-modal{padding:30px 20px;}
+  .days-grid{grid-template-columns:repeat(auto-fill, minmax(100px, 1fr));}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgParticles" style="position:fixed;inset:0;z-index:5;pointer-events:none;"></canvas>
+
+<div id="app">
+
+  <!-- LEITOR BÍBLICO (NOVO DESIGN) -->
+  <section id="screen-reader-pro" class="screen" style="padding:0; background:linear-gradient(rgba(6,11,24,.94), rgba(6,11,24,.96)), url('bible_bg.jpg');background-size:cover;">
+    <div class="reader-container">
+      <!-- HEADER LIMPO -->
+      <div class="reader-header">
+        <div>
+          <div class="day-badge" id="rd-badge">DIA 1</div>
+          <h2 id="rd-title" style="font-family:var(--ff-head); color:var(--gold); font-size:18px; margin-top:8px;">Gênesis 1</h2>
+        </div>
+        <div class="reader-nav">
+          <button class="btn btn-outline" id="rd-prev" style="width:44px;height:44px;padding:0;" title="Dia anterior">←</button>
+          <button class="btn btn-outline" id="rd-next" style="width:44px;height:44px;padding:0;" title="Próximo dia">→</button>
+        </div>
+      </div>
+
+      <!-- CONTEÚDO BÍBLICO -->
+      <div class="reader-content" id="rd-body">
+        <div style="text-align:center; color:var(--muted);">Carregando texto bíblico...</div>
+      </div>
+
+      <!-- RODAPÉ COM BOTÕES ESSENCIAIS -->
+      <div class="reader-footer">
+        <button class="btn btn-outline" id="rd-back" style="flex:1;">← VOLTAR</button>
+        <button class="btn btn-gold complete-btn" id="rd-complete">MARCAR COMO CONCLUÍDA</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA DE CONCLUSÃO DE LEITURA -->
+  <div class="completion-screen" id="completion-screen">
+    <div class="completion-modal">
+      <h2>🎉 Leitura Concluída!</h2>
+      <p>Parabéns! Você completou a leitura de hoje. O que deseja fazer agora?</p>
+      <div class="completion-options">
+        <button class="btn btn-gold" id="btn-complete-minigame">MINI-JOGO</button>
+        <button class="btn btn-blue" id="btn-complete-quiz">QUIZ</button>
+        <button class="btn btn-outline" id="btn-complete-menu">MENU PRINCIPAL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINIJOGO MEMÓRIA PROFISSIONAL -->
+  <section id="screen-memory-pro" class="screen" style="background:linear-gradient(rgba(6,11,24,.94), rgba(6,11,24,.96)), url('hero_bg.jpg');background-size:cover;">
+    <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%;">
+      <h2 style="font-family:var(--ff-title); color:var(--gold); font-size:24px; margin-bottom:8px;">Jogo da Memória</h2>
+      <p id="memory-progress" style="color:var(--muted); margin-bottom:24px;">0 de 4 pares encontrados</p>
+      
+      <div class="memory-grid" id="memory-grid"></div>
+      
+      <div style="margin-top:32px; display:flex; gap:12px; width:100%; max-width:500px;">
+        <button class="btn btn-outline" id="btn-memory-reset" style="flex:1;">REINICIAR</button>
+        <button class="btn btn-outline" id="btn-memory-exit" style="flex:1;">SAIR</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MINIJOGO LÍQUIDOS (PHYSICS) -->
+  <section id="screen-liquid-pro" class="screen" style="background:linear-gradient(rgba(6,11,24,.94), rgba(6,11,24,.96)), url('hero_bg.jpg');background-size:cover;">
+    <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; padding:20px;">
+      <h2 style="font-family:var(--ff-title); color:var(--gold); font-size:24px; margin-bottom:8px;">Cálices Sagrados</h2>
+      <p style="color:var(--muted); margin-bottom:24px;">Organize os líquidos: cada cálice com uma cor única</p>
+      
+      <div class="liquid-container">
+        <canvas id="liquidCanvas" width="800" height="400"></canvas>
+        <div class="liquid-info">
+          <span id="liquid-moves">Movimentos: 0</span>
+          <span id="liquid-status">Cálices completos: 0/4</span>
+        </div>
+      </div>
+      
+      <div style="margin-top:24px; display:flex; gap:12px; width:100%; max-width:500px;">
+        <button class="btn btn-outline" id="btn-liquid-reset" style="flex:1;">REINICIAR</button>
+        <button class="btn btn-outline" id="btn-liquid-exit" style="flex:1;">SAIR</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script type="module">
+// ============================================
+// MINIJOGO: MEMÓRIA PROFISSIONAL
+// ============================================
+
+// Assets de imagens (emojis profissionais ou SVG)
+const MEMORY_ASSETS = {
+  genesis: ['🌍', '🌊', '🌙', '⭐', '🕊️', '🦁', '🌳', '🐑'],
+  exodus: ['📜', '🔱', '⛰️', '🕯️', '🎪', '🐍', '💧', '📖'],
+  joshua: ['🗡️', '🏛️', '🔔', '🌾', '🦯', '🛡️', '🪨', '📍']
+};
+
+class MemoryGame {
+  constructor(phaseId) {
+    this.phaseId = phaseId;
+    this.cards = [];
+    this.flipped = [];
+    this.matched = 0;
+    this.moves = 0;
+    this.locked = false;
+    this.init();
+  }
+
+  init() {
+    const assets = MEMORY_ASSETS.genesis; // Default; pode mudar por fase
+    const pairs = assets.slice(0, 4);
+    let cards = [];
+    pairs.forEach((asset, i) => {
+      cards.push({ id: i, asset, type: 'a' });
+      cards.push({ id: i, asset, type: 'b' });
+    });
+    cards.sort(() => Math.random() - 0.5);
+    this.cards = cards;
+    this.render();
+  }
+
+  render() {
+    const grid = document.getElementById('memory-grid');
+    grid.innerHTML = '';
+    this.cards.forEach((card, idx) => {
+      const el = document.createElement('div');
+      el.className = 'memory-card';
+      if (this.flipped.includes(idx)) el.classList.add('flipped');
+      if (this.isMatched(idx)) el.classList.add('matched');
+      el.innerHTML = `<div class="memory-card-inner">${this.flipped.includes(idx) ? card.asset : '?'}</div>`;
+      el.onclick = () => this.flip(idx);
+      grid.appendChild(el);
+    });
+    document.getElementById('memory-progress').textContent = `${this.matched} de 4 pares encontrados`;
+  }
+
+  flip(idx) {
+    if (this.locked || this.flipped.includes(idx) || this.isMatched(idx)) return;
+    this.flipped.push(idx);
+    this.playSound('flip');
+    this.render();
+    if (this.flipped.length === 2) {
+      this.locked = true;
+      setTimeout(() => this.check(), 600);
+    }
+  }
+
+  check() {
+    const [a, b] = this.flipped;
+    const match = this.cards[a].id === this.cards[b].id;
+    if (match) {
+      this.matched++;
+      this.playSound('match');
+      if (this.matched === 4) {
+        setTimeout(() => this.onWin(), 400);
+      }
+    } else {
+      this.playSound('error');
+    }
+    this.flipped = match ? this.flipped : [];
+    this.locked = false;
+    this.render();
+  }
+
+  isMatched(idx) {
+    return this.cards.slice(0, this.matched * 2).findIndex((c, i) => i === idx) !== -1;
+  }
+
+  playSound(type) {
+    // Implementar sons via Web Audio API
+    console.log('Sound:', type);
+  }
+
+  onWin() {
+    alert('Parabéns! Jogo concluído!');
+  }
+}
+
+// Inicializar game
+let memoryGame = new MemoryGame(1);
+document.getElementById('btn-memory-reset').onclick = () => {
+  memoryGame = new MemoryGame(1);
+};
+document.getElementById('btn-memory-exit').onclick = () => {
+  document.getElementById('screen-memory-pro').classList.remove('active');
+};
+
+// ============================================
+// LEITOR BÍBLICO PROFISSIONAL
+// ============================================
+
+function showReaderPro(reading) {
+  const screen = document.getElementById('screen-reader-pro');
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  screen.classList.add('active');
+  
+  document.getElementById('rd-title').textContent = reading;
+  document.getElementById('rd-body').innerHTML = '<p style="color:var(--muted); text-align:center;">Texto será carregado aqui...</p>';
+  document.getElementById('rd-complete').onclick = () => {
+    document.getElementById('completion-screen').classList.add('active');
+  };
+}
+
+// Teste
+document.addEventListener('DOMContentLoaded', () => {
+  showReaderPro('Gênesis 1-2');
+});
+</script>
+
+</body>
+</html>
